@@ -60,6 +60,10 @@ Add one domain per line to `/data/allowlist.txt`, or set `NRDS_ALLOW=example.com
 | `NRDS_LOG_BLOCKED` | `false` (`true` in audit) | Log blocked lookups |
 | `NRDS_HEALTH_LISTEN` | `127.0.0.1:8080` | Health check at `/healthz` |
 
+## Contributing
+
+Issues and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). NRD Filter is made by [DomainKits](https://domainkits.com).
+
 ## License
 
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
