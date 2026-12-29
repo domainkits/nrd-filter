@@ -1,0 +1,3 @@
+# One domain per line (comments start with #).
+# Allowlisting a parent domain also allows its subdomains.
+# example-new-startup.ai
