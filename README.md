@@ -1,16 +1,66 @@
 # NRD Filter: block newly registered domains
 
-NRD Filter blocks newly registered domains for your whole network. It sits in your DNS path, stops the new domains, and passes everything else on to your resolver.
+**Block phishing and scam sites while their domains are still new.** Phishing, scam and malware campaigns live on freshly registered domains, and threat lists add them after someone reports them. NRD Filter blocks a domain for being new, right in your DNS, without waiting for a report.
+
+- **Small.** Runs in 128 MB of RAM on one CPU core.
+- **Fast.** A blocked lookup is answered in 0.08 ms, and one core handles more than 45,000 a second.
+- **Updated every day.** A new filter is published daily and swapped in while DNS keeps answering.
+- **17.5 million domains.** Every domain registered in the last 30 days, gTLDs and ccTLDs.
+- **Private.** Lookups are checked on your own machine.
+- **Free.** No account, no API key.
 
 ```text
 Devices -> your DNS server or router -> NRD Filter (new domains) -> your resolver
 ```
 
-- **Checked on your own machine.** The filter lives locally, so lookups are answered without calling a service.
-- **7, 30 or 60 days.** Choose how recent a registration has to be to get blocked.
-- **Updates itself.** A new filter is downloaded, verified and swapped in while DNS keeps answering.
-- **Subdomains included.** Blocking a new domain blocks every name under it.
-- **Easy to try.** Audit mode logs what would be blocked, and the allowlist reloads as you edit it.
+## Try it with Pi-hole
+
+```bash
+git clone https://github.com/domainkits/nrd-filter
+cd nrd-filter/pihole
+docker compose up -d
+```
+
+The full setup guide is in [`pihole/`](pihole/).
+
+## What you see
+
+A few seconds after start the filter is loaded:
+
+```text
+syncer: loaded filter (2026-12-29): window=30d count=17501205 size=21.4MB source=https://domainkits.com/nrd-filter/NRDS-30d.bin
+```
+
+A newly registered domain now resolves to `0.0.0.0` and shows as blocked in the Pi-hole query log. Everything else resolves as before. Ask the running filter what it holds:
+
+```bash
+docker exec nrds-dns wget -qO- http://127.0.0.1:8080/healthz
+```
+
+```json
+{"age_days":0,"built":"2026-12-29 19:28 UTC","count":17501205,"date":"2026-12-29","status":"ok","window_days":30}
+```
+
+## Pick your window
+
+| Window | Domains on 29 Dec 2026 | Filter file | Peak memory | Ready after start |
+|---|---|---|---|---|
+| 7 days | 4.0 million | 5 MB | 50 MB | 2 s |
+| 30 days (default) | 17.5 million | 21 MB | 86 MB | 3 s |
+| 60 days | 30.8 million | 38 MB | 118 MB | 6 s |
+
+## Test results
+
+- 1,000 new domains and 100 `www.` names: all blocked.
+- 300 established domains: none blocked.
+- 1,000,000 domains against the 30-day filter: all 45,845 new ones recognised, none of the other 954,155 flagged.
+- 80,949 queries while a new filter was being swapped in: all answered.
+
+Test conditions and speed figures are in [`tests/`](tests/).
+
+## Where the data comes from
+
+[DomainKits](https://domainkits.com) builds the filter from its newly registered domain data, covering gTLDs and ccTLDs. A new file is published every day, and the program checks for it every hour. The files are also on the [NRD Filter download page](https://domainkits.com/download/nrd-filter).
 
 ## Platforms
 
@@ -19,8 +69,6 @@ Each platform has its own folder, with its setup guide.
 | Platform | Folder |
 |---|---|
 | Pi-hole v6 | [`pihole/`](pihole/) |
-
-Test results are in [`tests/`](tests/).
 
 ## Contributing
 
