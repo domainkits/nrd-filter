@@ -66,7 +66,7 @@ To pause, set `NRDS_MODE` to `audit` in `docker-compose.yml` and run `docker com
 
 ## Automatic updates
 
-The upstream filter is rebuilt roughly every 15–20 minutes. NRD Filter checks for updates every hour by default (`NRDS_REFRESH_INTERVAL`), verifies each new file, and swaps it in while DNS keeps answering.
+The upstream filter is rebuilt every 60 minutes. NRD Filter checks for updates every hour by default (`NRDS_REFRESH_INTERVAL`), verifies each new file, and swaps it in while DNS keeps answering.
 
 You can also bring your own copy from the [download page](https://domainkits.com/download/nrd-filter):
 

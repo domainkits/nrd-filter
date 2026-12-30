@@ -3,9 +3,9 @@
 # NRD Filter
 
 **Check whether any domain was newly registered — fast, offline, and free.**<br>
-17.5M newly registered domains across nearly 1,400 TLDs in a single **21 MB** filter file, updated every **15–20 minutes** — no API key, zero telemetry.
+17.5M newly registered domains across nearly 1,400 TLDs in a single **21 MB** filter file, updated every **60 minutes** — no API key, zero telemetry.
 
-[![Updated Every 15–20 Min](https://img.shields.io/badge/updated-every%2015--20%20min-2ea44f)](#direct-download--manifest)
+[![Updated Every 60 Min](https://img.shields.io/badge/updated-every%2060%20min-2ea44f)](#direct-download--manifest)
 [![TLD Coverage](https://img.shields.io/badge/TLDs-~1%2C400-0969da)](#data-source)
 [![30d Filter Size](https://img.shields.io/badge/30d%20filter-21%20MB-6f42c1)](#choose-a-window)
 [![Check Latency](https://img.shields.io/badge/check-0.08%20ms-0a7ea4)](#benchmarks--accuracy)
@@ -28,7 +28,7 @@ Scam storefronts, phishing pages, and disposable malware infrastructure overwhel
 - **Zero false positives on established domains** — tested against 954,155 established domains with **0** flagged.
 - **Nearly 1,400 TLDs covered** — broad gTLD and ccTLD coverage published by [DomainKits](https://domainkits.com).
 - **100% offline & private** — no account, no API key, no outbound queries, no WHOIS/RDAP rate limits, no telemetry.
-- **Updated every 15–20 minutes** — continuous automated refreshes with SHA-256 verification and zero-downtime hot-swap.
+- **Updated every 60 minutes** — automated hourly refreshes with SHA-256 verification and zero-downtime hot-swap.
 
 ---
 
@@ -134,7 +134,7 @@ All benchmarks below were measured on real published filter files under a **1 CP
 
 ## Direct Download & Manifest
 
-Both the CLI script and the Pi-hole companion download and verify filters automatically. Filter files are rebuilt roughly every **15–20 minutes**; to fetch the latest files directly (or browse the [download page](https://domainkits.com/download/nrd-filter)):
+Both the CLI script and the Pi-hole companion download and verify filters automatically. Filter files are rebuilt every **60 minutes**; to fetch the latest files directly (or browse the [download page](https://domainkits.com/download/nrd-filter)):
 
 ```bash
 # Latest filter binaries
@@ -154,7 +154,7 @@ Each `.bin` file contains a compact, read-only two-table lookup structure (a fin
 
 ## Data Source
 
-NRD Filter is built and updated roughly every **15–20 minutes** by **[DomainKits](https://domainkits.com)**, covering newly registered domains across nearly **1,400 gTLDs and ccTLDs**.
+NRD Filter is built and updated every **60 minutes** by **[DomainKits](https://domainkits.com)**, covering newly registered domains across nearly **1,400 gTLDs and ccTLDs**.
 
 The `.bin` files answer membership checks (`yes` / `no`) locally without storing raw domain lists. If you need the plain-text daily newly registered domain lists themselves, see the **[DomainKits Daily NRD List](https://domainkits.com/download/nrds)**.
 
