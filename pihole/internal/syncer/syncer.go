@@ -244,6 +244,7 @@ func (s *Syncer) nextPollDelay() time.Duration {
 	s.mu.Lock()
 	nextDL := s.nextDownloadAfter
 	streak := s.failStreak
+	hasRejected := len(s.rejectedHashes) > 0
 	s.mu.Unlock()
 
 	now := s.nowFunc()
@@ -253,6 +254,15 @@ func (s *Syncer) nextPollDelay() time.Duration {
 		wait := nextDL.Sub(now)
 		if wait < s.cfg.RefreshInterval {
 			return wait
+		}
+		return s.cfg.RefreshInterval
+	}
+	// No filter loaded yet and not in filter-download backoff (or waiting on a rejected hash):
+	// retry fetching the free manifest every minute so startup / Pi-hole restart DNS gaps recover quickly.
+	if s.snap.Load() == nil && s.cfg.ManifestURL != "" && !hasRejected {
+		const coldStartPoll = time.Minute
+		if coldStartPoll < s.cfg.RefreshInterval {
+			return coldStartPoll
 		}
 	}
 	return s.cfg.RefreshInterval

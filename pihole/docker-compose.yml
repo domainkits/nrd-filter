@@ -34,10 +34,13 @@ services:
       - "8081:80/tcp"
     environment:
       TZ: "UTC"
+      # nrds-dns MUST be the ONLY upstream configured in Pi-hole (configure backup DNS in NRDS_UPSTREAM).
       FTLCONF_dns_upstreams: "172.30.0.2#5353"
       FTLCONF_dns_listeningMode: "ALL"
       # Show upstream EDE 15 block reasons in Pi-hole v6 Query Log:
       FTLCONF_dns_blocking_edns: "TEXT"
+      # Cache upstream-blocked replies for 60s (instead of the 24h default) so allowlist additions take effect quickly:
+      FTLCONF_dns_cache_upstreamBlockedTTL: "60"
     volumes:
       - pihole-etc:/etc/pihole
     networks:

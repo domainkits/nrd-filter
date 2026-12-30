@@ -30,19 +30,35 @@ docker compose up -d
 
 The Pi-hole dashboard is at `http://<this machine>:8081/admin`. Its first password is printed in `docker logs pihole`.
 
+NRD Filter is set as Pi-hole's only upstream. Keep it that way and put backup resolvers in `NRDS_UPSTREAM`.
+
 ## Run it on its own
 
 ```bash
 cd nrd-filter/pihole
 docker build -t nrd-filter .
-docker run -d --name nrd-filter -p 5454:5353/udp -p 5454:5353/tcp -v nrd-data:/data nrd-filter
+docker run -d --name nrd-filter --restart unless-stopped -p 5454:5353/udp -p 5454:5353/tcp -v nrd-data:/data nrd-filter
 ```
 
-Then set the upstream DNS server in Pi-hole to the address of this machine, port 5454 (`192.0.2.10#5454`).
+Then, in Pi-hole under Settings, DNS:
 
-## Allow a domain
+1. Add NRD Filter as a custom upstream: `127.0.0.1#5454` if Pi-hole is installed directly on this machine, otherwise this machine's address, for example `192.0.2.10#5454`.
+2. Untick every other upstream server, so NRD Filter is the only one. Put backup resolvers in `NRDS_UPSTREAM`.
+3. Set Pi-hole's `dns.cache.upstreamBlockedTTL` to `60`, so an allowed domain takes effect in about a minute. The compose file does this for you.
 
-Add one domain per line to `/data/allowlist.txt`, or set `NRDS_ALLOW=example.com,example.org`.
+## Allow a domain or pause
+
+Allow and pause newly registered domains in NRD Filter. Pi-hole's Allow button, Disable blocking and group settings apply to Pi-hole's own lists.
+
+Allow a domain (use `nrd-filter` instead of `nrds-dns` if you started it with `docker run`):
+
+```bash
+docker exec nrds-dns sh -c 'echo example.com >> /data/allowlist.txt'
+```
+
+You can also set `NRDS_ALLOW=example.com,example.org`.
+
+To pause, set `NRDS_MODE` to `audit` in `pihole/docker-compose.yml` and run `docker compose up -d` again. Set it back to `block` to resume.
 
 ## Settings
 
