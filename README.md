@@ -1,73 +1,89 @@
 # NRD Filter: check newly registered domains
 
-**Check whether a domain is newly registered, on your own machine.** Phishing, scam and malware campaigns live on freshly registered domains, and threat lists add them after someone reports them. NRD Filter is a small file that knows the newly registered domains. Check a domain against it to flag or review it, or put it in your DNS to block new domains.
+**NRD Filter tells you whether a domain was registered in the last 30 days.** Give it `google.com` and it says not new. Give it a domain registered last week and it says `NEW`.
 
-- **Check or block.** A script tells you which domains are new, and the DNS program blocks them.
-- **Small.** Runs in 128 MB of RAM on one CPU core.
-- **Fast.** A blocked lookup is answered in 0.08 ms, and one core handles more than 45,000 a second.
-- **Updated every day.** One download a day brings the new filter, swapped in while DNS keeps answering.
-- **17.5 million domains.** The registrations of the last 30 days, gTLDs and ccTLDs.
-- **Private.** Lookups are checked on your own machine.
+Phishing and scam sites often run on brand-new domains, so this is worth knowing before you trust a link, an email sender or a website. You can use it in two ways:
+
+- **Check** one domain or a whole list with one script. [See how](#check-domains).
+- **Block** new domains for every device on your network. [See how](#block-new-domains).
+
+It is easy to run:
+
+- **Small.** The 30-day file is 21 MB and covers 17.5 million domains. The DNS blocker runs in 128 MB of RAM.
+- **Fast.** A blocked lookup is answered in 0.08 ms, and one CPU core handles more than 45,000 a second.
+- **Updated every day.** One download a day brings the new file.
+- **Private.** Checks run on your own machine.
 - **Free.** No account, no API key.
 
 ## Check domains
 
-[`tests/nrd_check.py`](tests/nrd_check.py) checks domains against the filter. It needs Python 3 and nothing else, with no DNS setup:
+Python 3 is all you need:
 
 ```bash
 curl -O https://raw.githubusercontent.com/domainkits/nrd-filter/main/tests/nrd_check.py
-python3 nrd_check.py google.com www.wikipedia.org
+python3 nrd_check.py example.com
 ```
 
-```text
-filter: 30 days, built 2026-12-29 19:28 UTC, 17,501,205 domains
--    google.com
--    www.wikipedia.org  (wikipedia.org)
-2 checked, 0 newly registered, 0.00 s
-```
-
-A domain registered inside the window is printed with `NEW`. Give it a whole list, for example the names from your DNS log, and it prints the new ones:
+Give it a list, one domain per line, and it prints the new ones:
 
 ```bash
 python3 nrd_check.py -f domains.txt
 ```
 
-## Block them in your DNS
+This is a run over 20 popular domains and 20 registered on 23 December, with the new names masked here:
 
-NRD Filter also runs as a DNS server that blocks new domains and passes everything else on:
+```text
+filter: 30 days, built 2026-12-29 19:28 UTC, 17,501,205 domains
+NEW  hai•••••••.com
+NEW  cor••••••.com
+NEW  olg•••••••••.com
+...
+40 checked, 20 newly registered, 0.00 s
+```
+
+## Block new domains
+
+NRD Filter also runs as a DNS server. New domains are blocked, and everything else goes on to your resolver:
 
 ```text
 Devices -> your DNS server or router -> NRD Filter (new domains) -> your resolver
 ```
 
+It switches to each new file without stopping.
+
 | Platform | Setup guide |
 |---|---|
 | Pi-hole v6 | [`pihole/`](pihole/README.md) |
 
-## Pick your window
+## How far back: 7, 30 or 60 days
 
-| Window | Domains on 29 Dec 2026 | Filter file | Peak memory | Ready after start |
-|---|---|---|---|---|
-| 7 days | 4.0 million | 5 MB | 50 MB | 2 s |
-| 30 days (default) | 17.5 million | 21 MB | 86 MB | 3 s |
-| 60 days | 30.8 million | 38 MB | 118 MB | 6 s |
+| Window | Domains on 29 Dec 2026 | File |
+|---|---|---|
+| 7 days | 4.0 million | 5 MB |
+| 30 days (default) | 17.5 million | 21 MB |
+| 60 days | 30.8 million | 38 MB |
 
-## Test results
+Choose with `--days` in the script, or `NRDS_WINDOW_DAYS` for the DNS server.
 
-- 1,000 new domains and 100 `www.` names: all blocked.
-- 300 established domains: none blocked.
-- 1,000,000 domains against the 30-day filter: all 45,845 new ones recognised, none of the other 954,155 flagged.
-- 80,949 queries while a new filter was being swapped in: all answered.
+## How accurate it is
 
-Test conditions and speed figures are in [`tests/`](tests/).
+Checked against the 30-day file:
+
+| Names checked | Answered `NEW` |
+|---|---|
+| 45,845 newly registered domains | all of them |
+| 954,155 older domains | none |
+| 300,000 made-up names that nobody has registered | 556 (0.19%) |
+
+Test details are in [`tests/`](tests/).
 
 ## Where the data comes from
 
-[DomainKits](https://domainkits.com) builds the filter from its newly registered domain data, covering gTLDs and ccTLDs. A new filter is published every day. The files are also on the [NRD Filter download page](https://domainkits.com/download/nrd-filter).
+The domains come from [DomainKits](https://domainkits.com), which collects newly registered domains across gTLDs and ccTLDs and publishes a new file every day. The file answers yes or no and lists no names. For the names themselves, see the [daily NRD list](https://domainkits.com/download/nrds).
 
-## Get the filter files
+## Get the file
 
-NRD Filter downloads its filter by itself. To fetch a file yourself, use curl. Each `.bin` file holds two tables: one recognises every new domain in the window, the other clears older domains that match by chance.
+The script and the DNS server download it for you. To fetch it yourself:
 
 ```bash
 curl -o NRDS-7d.bin https://domainkits.com/nrd-filter/NRDS-7d.bin
@@ -75,7 +91,7 @@ curl -o NRDS-30d.bin https://domainkits.com/nrd-filter/NRDS-30d.bin
 curl -o NRDS-60d.bin https://domainkits.com/nrd-filter/NRDS-60d.bin
 ```
 
-Each file has a matching `.json` with its date, size and sha256:
+Each `.bin` file holds two tables: one recognises every new domain in the window, the other clears older domains that match by chance. Each file has a matching `.json` with its date, size and sha256:
 
 ```bash
 curl https://domainkits.com/nrd-filter/NRDS-30d.json
