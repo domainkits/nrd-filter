@@ -18,6 +18,24 @@ The Pi-hole dashboard is at `http://<this machine>:8081/admin`. Its first passwo
 
 NRD Filter is set as Pi-hole's only upstream. Keep it that way and put backup resolvers in `NRDS_UPSTREAM`.
 
+## What you see
+
+A few seconds after start the filter is loaded (`docker logs nrd-filter`):
+
+```text
+syncer: loaded filter (2026-12-29): window=30d count=17501205 size=21.4MB source=https://domainkits.com/nrd-filter/NRDS-30d.bin
+```
+
+A newly registered domain now resolves to `0.0.0.0` and shows as blocked in the Pi-hole query log. Everything else resolves as before. Ask the running filter what it holds:
+
+```bash
+docker exec nrd-filter wget -qO- http://127.0.0.1:8080/healthz
+```
+
+```json
+{"age_days":0,"built":"2026-12-29 19:28 UTC","count":17501205,"date":"2026-12-29","status":"ok","window_days":30}
+```
+
 ## Run it on its own
 
 ```bash

@@ -24,6 +24,22 @@ Measured on 2026-12-30 with the 30-day filter on an x86_64 desktop (Intel i3-121
 
 No query went unanswered. Peak memory was 70 MB.
 
+## Check domains yourself
+
+```bash
+python3 nrd_check.py example.com shop.example.co.uk
+python3 nrd_check.py -f domains.txt
+python3 nrd_check.py --days 7 example.com
+```
+
+`nrd_check.py` reads the same filter files as the DNS program. On 2026-12-30, with the 30-day filter, both gave the same result for each of 300,132 names:
+
+| Names | Flagged as new |
+|---|---|
+| 40 names registered on 2026-12-23, with and without a subdomain | 40 |
+| 80 popular names, with and without `www.` | 0 |
+| 300,000 random names that are not registered | 556 (0.185%) |
+
 Unit tests:
 
 ```bash

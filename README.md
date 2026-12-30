@@ -1,45 +1,47 @@
 # NRD Filter: block newly registered domains
 
-**Block phishing and scam sites while their domains are still new.** Phishing, scam and malware campaigns live on freshly registered domains, and threat lists add them after someone reports them. NRD Filter blocks a domain for being new, right in your DNS, without waiting for a report.
+**Block phishing and scam sites while their domains are still new.** Phishing, scam and malware campaigns live on freshly registered domains, and threat lists add them after someone reports them. NRD Filter is a small file that knows the newly registered domains, so you can block, flag or review a domain for being new, on your own machine, without waiting for a report.
 
 - **Small.** Runs in 128 MB of RAM on one CPU core.
 - **Fast.** A blocked lookup is answered in 0.08 ms, and one core handles more than 45,000 a second.
 - **Updated every day.** One download a day brings the new filter, swapped in while DNS keeps answering.
-- **17.5 million domains.** Every domain registered in the last 30 days, gTLDs and ccTLDs.
+- **17.5 million domains.** The registrations of the last 30 days, gTLDs and ccTLDs.
 - **Private.** Lookups are checked on your own machine.
 - **Free.** No account, no API key.
+
+## Test it
+
+[`tests/nrd_check.py`](tests/nrd_check.py) checks domains against the filter. It needs Python 3 and nothing else, with no DNS setup:
+
+```bash
+curl -O https://raw.githubusercontent.com/domainkits/nrd-filter/main/tests/nrd_check.py
+python3 nrd_check.py google.com www.wikipedia.org
+```
+
+```text
+filter: 30 days, built 2026-12-29 19:28 UTC, 17,501,205 domains
+-    google.com
+-    www.wikipedia.org  (wikipedia.org)
+2 checked, 0 newly registered, 0.00 s
+```
+
+A domain registered inside the window is printed with `NEW`. Give it a whole list, for example the names from your DNS log, and it prints the new ones:
+
+```bash
+python3 nrd_check.py -f domains.txt
+```
+
+## Use it in your DNS
+
+NRD Filter runs as a DNS server that blocks new domains and passes everything else on:
 
 ```text
 Devices -> your DNS server or router -> NRD Filter (new domains) -> your resolver
 ```
 
-## Try it with Pi-hole
-
-```bash
-git clone https://github.com/domainkits/nrd-filter
-cd nrd-filter/pihole
-docker compose up -d
-```
-
-The full setup guide is in [`pihole/`](pihole/).
-
-## What you see
-
-A few seconds after start the filter is loaded:
-
-```text
-syncer: loaded filter (2026-12-29): window=30d count=17501205 size=21.4MB source=https://domainkits.com/nrd-filter/NRDS-30d.bin
-```
-
-A newly registered domain now resolves to `0.0.0.0` and shows as blocked in the Pi-hole query log. Everything else resolves as before. Ask the running filter what it holds:
-
-```bash
-docker exec nrd-filter wget -qO- http://127.0.0.1:8080/healthz
-```
-
-```json
-{"age_days":0,"built":"2026-12-29 19:28 UTC","count":17501205,"date":"2026-12-29","status":"ok","window_days":30}
-```
+| Platform | Setup guide |
+|---|---|
+| Pi-hole v6 | [`pihole/`](pihole/README.md) |
 
 ## Pick your window
 
@@ -79,14 +81,6 @@ curl https://domainkits.com/nrd-filter/NRDS-30d.json
 ```
 
 One download a day is enough: check the `.json` and fetch the `.bin` when its `sha256` changes. Each IP address can download `.bin` files up to 10 times a day.
-
-## Platforms
-
-Each platform has its own folder, with its setup guide.
-
-| Platform | Folder |
-|---|---|
-| Pi-hole v6 | [`pihole/`](pihole/) |
 
 ## Contributing
 
