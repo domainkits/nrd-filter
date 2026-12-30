@@ -1,22 +1,22 @@
-# NRD Filter for Pi-hole
+# NRD Lookup Table for Pi-hole
 
-NRD Filter runs as the upstream DNS of Pi-hole: Pi-hole keeps your adlists and dashboard, NRD Filter stops the newly registered domains, and everything else goes on to your resolver. Blocked lookups appear in the Pi-hole v6 query log.
+NRD Lookup Table runs as the upstream DNS of Pi-hole: Pi-hole keeps your adlists and dashboard, NRD Lookup Table stops the newly registered domains, and everything else goes on to your resolver. Blocked lookups appear in the Pi-hole v6 query log.
 
 ```text
-Devices -> Pi-hole (adlists and dashboard) -> NRD Filter (new domains) -> 1.1.1.1 or Unbound
+Devices -> Pi-hole (adlists and dashboard) -> NRD Lookup Table (new domains) -> 1.1.1.1 or Unbound
 ```
 
 ## Run it with Pi-hole
 
 ```bash
-git clone https://github.com/domainkits/nrd-filter
-cd nrd-filter/pihole
+git clone https://github.com/domainkits/nrd-lookup-table
+cd nrd-lookup-table/pihole
 docker compose up -d
 ```
 
 The Pi-hole dashboard is at `http://<this machine>:8081/admin`. Its first password is printed in `docker logs pihole`.
 
-NRD Filter is set as Pi-hole's only upstream. Keep it that way and put backup resolvers in `NRDS_UPSTREAM`.
+NRD Lookup Table is set as Pi-hole's only upstream. Keep it that way and put backup resolvers in `NRDS_UPSTREAM`.
 
 ## What you see
 
@@ -39,20 +39,20 @@ docker exec nrd-filter wget -qO- http://127.0.0.1:8080/healthz
 ## Run it on its own
 
 ```bash
-cd nrd-filter/pihole
+cd nrd-lookup-table/pihole
 docker build -t nrd-filter .
 docker run -d --name nrd-filter --restart unless-stopped -p 5454:5353/udp -p 5454:5353/tcp -v nrd-data:/data nrd-filter
 ```
 
 Then, in Pi-hole under Settings, DNS:
 
-1. Add NRD Filter as a custom upstream: `127.0.0.1#5454` if Pi-hole is installed directly on this machine, otherwise this machine's address, for example `192.0.2.10#5454`.
-2. Untick every other upstream server, so NRD Filter is the only one. Put backup resolvers in `NRDS_UPSTREAM`.
+1. Add NRD Lookup Table as a custom upstream: `127.0.0.1#5454` if Pi-hole is installed directly on this machine, otherwise this machine's address, for example `192.0.2.10#5454`.
+2. Untick every other upstream server, so NRD Lookup Table is the only one. Put backup resolvers in `NRDS_UPSTREAM`.
 3. Set Pi-hole's `dns.cache.upstreamBlockedTTL` to `60`, so an allowed domain takes effect in about a minute. The compose file does this for you.
 
 ## Allow a domain or pause
 
-Allow and pause newly registered domains in NRD Filter. Pi-hole's Allow button, Disable blocking and group settings apply to Pi-hole's own lists.
+Allow and pause newly registered domains in NRD Lookup Table. Pi-hole's Allow button, Disable blocking and group settings apply to Pi-hole's own lists.
 
 Allow a domain:
 
@@ -66,7 +66,7 @@ To pause, set `NRDS_MODE` to `audit` in `docker-compose.yml` and run `docker com
 
 ## Automatic updates
 
-The upstream filter is rebuilt every 60 minutes. NRD Filter checks for updates every hour by default (`NRDS_REFRESH_INTERVAL`), verifies each new file, and swaps it in while DNS keeps answering.
+The upstream filter is rebuilt every 60 minutes. NRD Lookup Table checks for updates every hour by default (`NRDS_REFRESH_INTERVAL`), verifies each new file, and swaps it in while DNS keeps answering.
 
 You can also bring your own copy from the [download page](https://domainkits.com/download/nrd-filter):
 

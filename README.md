@@ -1,6 +1,6 @@
 <div align="center">
 
-# NRD Filter
+# NRD Lookup Table
 
 **Check whether any domain was newly registered — fast, offline, and free.**<br>
 17.5M newly registered domains across nearly 1,400 TLDs in a single **21 MB** filter file, updated every **60 minutes** — no API key, zero telemetry.
@@ -17,11 +17,11 @@
 
 ---
 
-## Why NRD Filter?
+## Why NRD Lookup Table?
 
 Scam storefronts, phishing pages, and disposable malware infrastructure overwhelmingly rely on freshly registered domains. Checking domain age normally means hitting slow, rate-limited WHOIS/RDAP servers or loading hundreds of megabytes of plain-text NRD lists that eat gigabytes of RAM.
 
-**NRD Filter** distills global NRD data into a compact, read-only lookup filter that answers **"was this domain just registered?"** 100% locally — leaving you free to **warn, score, tag, audit, or block** based on the result:
+**NRD Lookup Table** distills global NRD data into a compact, read-only lookup table that answers **"was this domain just registered?"** 100% locally — leaving you free to **warn, score, tag, audit, or block** based on the result:
 
 - **21 MB for 30 days (17.5M domains)** — runs comfortably inside **128 MB RAM** on laptops, servers, containers, and Raspberry Pis.
 - **0.08 ms median check · about 49,000 checks/sec** on a single CPU core.
@@ -37,7 +37,7 @@ Scam storefronts, phishing pages, and disposable malware infrastructure overwhel
 Python 3 standard library is all you need — zero external packages, zero setup:
 
 ```bash
-curl -O https://raw.githubusercontent.com/domainkits/nrd-filter/main/tests/nrd_check.py
+curl -O https://raw.githubusercontent.com/domainkits/nrd-lookup-table/main/tests/nrd_check.py
 python3 nrd_check.py example.com shop.example.co.uk
 ```
 
@@ -72,7 +72,7 @@ Want to embed NRD checks directly in your own tool or service? The filter reader
 
 ## Applications
 
-Because NRD Filter is a pure, fast local check, you decide what action to take when a domain is new:
+Because NRD Lookup Table is a pure, fast local check, you decide what action to take when a domain is new:
 
 ### Risk Scoring, Triage & Enrichment
 - **Link & phishing triage** — check URLs or browser domains offline before trusting them.
@@ -83,12 +83,12 @@ Because NRD Filter is a pure, fast local check, you decide what action to take w
 One ready-to-run application mode included in this repository is **[`pihole/`](pihole/README.md)** — a lightweight DNS companion for Pi-hole v6 that checks every DNS lookup against the same filter and lets you run in **block mode** (`NRDS_MODE=block`, reporting hits natively in the Pi-hole v6 query log via RFC 8914 `EDE 15`) or **audit-only mode** (`NRDS_MODE=audit`, log without blocking):
 
 ```text
-Devices ──▶ Pi-hole v6 (adlists & dashboard) ──▶ NRD Filter (local NRD check) ──▶ 1.1.1.1 / Unbound
+Devices ──▶ Pi-hole v6 (adlists & dashboard) ──▶ NRD Lookup Table (local NRD check) ──▶ 1.1.1.1 / Unbound
 ```
 
 ```bash
-git clone https://github.com/domainkits/nrd-filter
-cd nrd-filter/pihole
+git clone https://github.com/domainkits/nrd-lookup-table
+cd nrd-lookup-table/pihole
 docker compose up -d
 ```
 
@@ -154,7 +154,7 @@ Each `.bin` file contains a compact, read-only two-table lookup structure (a fin
 
 ## Data Source
 
-NRD Filter is built and updated every **60 minutes** by **[DomainKits](https://domainkits.com)**, covering newly registered domains across nearly **1,400 gTLDs and ccTLDs**.
+NRD Lookup Table is built and updated every **60 minutes** by **[DomainKits](https://domainkits.com)**, covering newly registered domains across nearly **1,400 gTLDs and ccTLDs**.
 
 The `.bin` files answer membership checks (`yes` / `no`) locally without storing raw domain lists. If you need the plain-text daily newly registered domain lists themselves, see the **[DomainKits Daily NRD List](https://domainkits.com/download/nrds)**.
 
@@ -168,4 +168,4 @@ Issues, language bindings, and platform integrations (such as browser helpers, m
 
 Licensed under **[CC BY 4.0](LICENSE.md)**.
 
-Attribution required: credit `NRD Filter by [DomainKits](https://domainkits.com)` in your README, documentation, or about page.
+Attribution required: credit `NRD Lookup Table by [DomainKits](https://domainkits.com)` in your README, documentation, or about page.

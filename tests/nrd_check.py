@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check domains against the NRD Filter. No DNS setup needed.
+"""Check domains against the NRD Lookup Table. No DNS setup needed.
 
     python3 nrd_check.py example.com shop.example.co.uk
     python3 nrd_check.py -f domains.txt          # one name per line, prints the new ones
@@ -168,7 +168,7 @@ def registered_domain(name, rules):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Check domains against the NRD Filter.")
+    p = argparse.ArgumentParser(description="Check domains against the NRD Lookup Table.")
     p.add_argument("domains", nargs="*", help="domain or host names")
     p.add_argument("-f", "--file", help="file with one name per line, - for standard input")
     p.add_argument("--days", type=int, choices=(7, 30, 60), default=30, help="registration window")
