@@ -1,8 +1,8 @@
 # NRD Filter: check newly registered domains
 
-**NRD Filter tells you whether a domain was registered in the last 30 days.** Give it `google.com` and it says not new. Give it a domain registered last week and it says `NEW`.
+**Check if a domain was just registered, before you trust it.**
 
-Phishing and scam sites often run on brand-new domains, so this is worth knowing before you trust a link, an email sender or a website. You can use it in two ways:
+Scam and phishing sites are often only days old. NRD Filter tells you which domains are new, so you can think twice about a link or an email sender, or block new domains for your whole network. You can use it in two ways:
 
 - **Check** one domain or a whole list with one script. [See how](#check-domains).
 - **Block** new domains for every device on your network. [See how](#block-new-domains).
