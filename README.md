@@ -3,7 +3,7 @@
 # NRD Filter
 
 **Check whether any domain was newly registered — fast, offline, and free.**<br>
-17.5M newly registered domains across nearly 1,400 TLDs in a single **21 MB** daily filter file — no API key, no rate limits, zero telemetry.
+17.5M newly registered domains across nearly 1,400 TLDs in a single **21 MB** daily filter file — no API key, zero telemetry.
 
 [![Updated Daily](https://img.shields.io/badge/updated-daily-2ea44f)](#direct-download--manifest)
 [![TLD Coverage](https://img.shields.io/badge/TLDs-~1%2C400-0969da)](#data-source)
@@ -24,7 +24,7 @@ Scam storefronts, phishing pages, and disposable malware infrastructure overwhel
 **NRD Filter** distills daily global NRD data into a compact, read-only lookup filter that answers **"was this domain just registered?"** 100% locally — leaving you free to **warn, score, tag, audit, or block** based on the result:
 
 - **21 MB for 30 days (17.5M domains)** — runs comfortably inside **128 MB RAM** on laptops, servers, containers, and Raspberry Pis.
-- **0.08 ms median check · 49,000+ checks/sec** on a single CPU core.
+- **0.08 ms median check · about 49,000 checks/sec** on a single CPU core.
 - **Zero false positives on established domains** — tested against 954,155 established domains with **0** flagged.
 - **Nearly 1,400 TLDs covered** — broad daily gTLD and ccTLD coverage published by [DomainKits](https://domainkits.com).
 - **100% offline & private** — no account, no API key, no outbound queries, no WHOIS/RDAP rate limits, no telemetry.
@@ -148,7 +148,7 @@ curl https://domainkits.com/nrd-filter/NRDS-30d.json
 
 Each `.bin` file contains a compact, read-only two-table lookup structure (a fingerprint table recognizing every new domain in the window, paired with a correction table clearing established domains). When automating daily refreshes, check the `.json` manifest first and download the `.bin` only when `sha256` changes.
 
-> **Fair use**: Each IP address can download `.bin` files up to **10 times per day** (resets at 00:00 UTC). Checking `.json` manifests is unlimited.
+> **Fair use**: Each IP address can download `.bin` files up to **10 times per day**.
 
 ---
 
