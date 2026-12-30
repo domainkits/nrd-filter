@@ -130,7 +130,7 @@ func main() {
 		log.Fatalf("unsupported NRDS_WINDOW_DAYS=%d for built-in manifest (expected 7, 30, or 60)", windowDays)
 	}
 
-	filterFile := envOr("NRDS_FILTER_FILE", fmt.Sprintf("/data/nrd-%dd.bin", windowDays))
+	filterFile := envOr("NRDS_FILTER_FILE", fmt.Sprintf("/data/NRDS-%dd.bin", windowDays))
 	allowFile := envOr("NRDS_ALLOWLIST_FILE", "/data/allowlist.txt")
 	inlineAllow := splitCSV(os.Getenv("NRDS_ALLOW"))
 
@@ -204,13 +204,13 @@ func main() {
 
 	srvErrCh := make(chan error, 2)
 	go func() {
-		log.Printf("nrds-dns listening on UDP %s (mode=%s action=%s window=%dd upstreams=%v)", listenAddr, mode, blockAction, windowDays, upstreams)
+		log.Printf("nrd-filter listening on UDP %s (mode=%s action=%s window=%dd upstreams=%v)", listenAddr, mode, blockAction, windowDays, upstreams)
 		if err := udpSrv.ActivateAndServe(); err != nil && ctx.Err() == nil {
 			srvErrCh <- fmt.Errorf("UDP server stopped: %w", err)
 		}
 	}()
 	go func() {
-		log.Printf("nrds-dns listening on TCP %s", listenAddr)
+		log.Printf("nrd-filter listening on TCP %s", listenAddr)
 		if err := tcpSrv.ActivateAndServe(); err != nil && ctx.Err() == nil {
 			srvErrCh <- fmt.Errorf("TCP server stopped: %w", err)
 		}
@@ -259,7 +259,7 @@ func main() {
 
 	select {
 	case <-ctx.Done():
-		log.Println("shutting down nrds-dns...")
+		log.Println("shutting down nrd-filter...")
 	case srvErr := <-srvErrCh:
 		log.Printf("fatal server error: %v", srvErr)
 		stop()

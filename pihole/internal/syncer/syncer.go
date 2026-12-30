@@ -92,6 +92,7 @@ type Syncer struct {
 	snap          atomic.Pointer[Snapshot]
 	allow         *AllowlistStore
 	lastFileMtime time.Time
+	coldTries     int // list checks since start while no filter is loaded (sync loop only)
 
 	mu                sync.Mutex
 	rejectedHashes    map[string]struct{} // sha256 values whose verified payload failed safety/parse checks
@@ -257,12 +258,11 @@ func (s *Syncer) nextPollDelay() time.Duration {
 		}
 		return s.cfg.RefreshInterval
 	}
-	// No filter loaded yet and not in filter-download backoff (or waiting on a rejected hash):
-	// retry fetching the free manifest every minute so startup / Pi-hole restart DNS gaps recover quickly.
+	// No filter loaded yet: look at the list again after 2, 4, 8 and 16 minutes, then once per RefreshInterval.
 	if s.snap.Load() == nil && s.cfg.ManifestURL != "" && !hasRejected {
-		const coldStartPoll = time.Minute
-		if coldStartPoll < s.cfg.RefreshInterval {
-			return coldStartPoll
+		s.coldTries++
+		if wait := s.backoffDelay(s.coldTries); wait < s.cfg.RefreshInterval {
+			return wait
 		}
 	}
 	return s.cfg.RefreshInterval

@@ -264,10 +264,9 @@ func TestSyncer14DayFlakyNetworkStaysUnderDailyQuota(t *testing.T) {
 	}
 }
 
-// TestSyncerColdStartOfflineRecoversInOneMinute verifies P4: when no filter is loaded yet and
-// manifest fetches fail (e.g. during a Pi-hole restart), nextPollDelay retries the free manifest
-// every 1 minute instead of waiting a full hour.
-func TestSyncerColdStartOfflineRecoversInOneMinute(t *testing.T) {
+// TestSyncerColdStartOfflineBacksOff: when no filter is loaded yet and manifest fetches fail
+// (e.g. during a Pi-hole restart), the list is tried again after 2, 4, 8 and 16 minutes, then hourly.
+func TestSyncerColdStartOfflineBacksOff(t *testing.T) {
 	var online atomic.Bool
 	raw30 := makeValidTestFilter(30)
 	var srv *httptest.Server
@@ -301,16 +300,15 @@ func TestSyncerColdStartOfflineRecoversInOneMinute(t *testing.T) {
 	})
 	syn.nowFunc = func() time.Time { return simNow }
 
-	// Offline for 5 minutes: polls free manifest every 1 minute (never waiting 1h or 6h)
-	for i := 0; i < 5; i++ {
+	for i, want := range []time.Duration{2 * time.Minute, 4 * time.Minute, 8 * time.Minute, 16 * time.Minute, time.Hour, time.Hour} {
 		_ = syn.SyncOnce(context.Background())
 		d := syn.nextPollDelay()
-		if d != time.Minute {
-			t.Fatalf("offline minute %d: expected nextPollDelay=1m, got %s", i, d)
+		if d != want {
+			t.Fatalf("offline try %d: expected nextPollDelay=%s, got %s", i+1, want, d)
 		}
 		simNow = simNow.Add(d)
 	}
-	// Come online: next 1m poll loads immediately and switches to normal 1h refresh
+	// Come online: the next check loads the filter and switches to the normal 1h refresh
 	online.Store(true)
 	if err := syn.SyncOnce(context.Background()); err != nil || syn.Current() == nil {
 		t.Fatalf("expected immediate load after coming online, err=%v", err)

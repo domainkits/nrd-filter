@@ -36,15 +36,26 @@ Then, in Pi-hole under Settings, DNS:
 
 Allow and pause newly registered domains in NRD Filter. Pi-hole's Allow button, Disable blocking and group settings apply to Pi-hole's own lists.
 
-Allow a domain (use `nrd-filter` instead of `nrds-dns` if you started it with `docker run`):
+Allow a domain:
 
 ```bash
-docker exec nrds-dns sh -c 'echo example.com >> /data/allowlist.txt'
+docker exec nrd-filter sh -c 'echo example.com >> /data/allowlist.txt'
 ```
 
 You can also set `NRDS_ALLOW=example.com,example.org`.
 
 To pause, set `NRDS_MODE` to `audit` in `docker-compose.yml` and run `docker compose up -d` again. Set it back to `block` to resume.
+
+## Daily download
+
+NRD Filter downloads its filter once a day, verifies it and swaps it in while DNS keeps answering.
+
+You can also bring your own copy from the [download page](https://domainkits.com/download/nrd-filter):
+
+```bash
+docker cp NRDS-30d.bin nrd-filter:/data/
+docker restart nrd-filter
+```
 
 ## Settings
 
@@ -58,6 +69,7 @@ To pause, set `NRDS_MODE` to `audit` in `docker-compose.yml` and run `docker com
 | `NRDS_LISTEN` | `:5353` | DNS listen address, UDP and TCP |
 | `NRDS_ALLOW` | | Allowed domains, comma separated |
 | `NRDS_ALLOWLIST_FILE` | `/data/allowlist.txt` | Allowlist file |
-| `NRDS_REFRESH_INTERVAL` | `1h` | How often to look for a new filter |
+| `NRDS_REFRESH_INTERVAL` | `1h` | How often to check for the day's filter |
+| `NRDS_FILTER_FILE` | `/data/NRDS-30d.bin` | Filter file, named after the window (`NRDS-7d.bin`, `NRDS-60d.bin`) |
 | `NRDS_LOG_BLOCKED` | `false` (`true` in audit) | Log blocked lookups |
 | `NRDS_HEALTH_LISTEN` | `127.0.0.1:8080` | Health check at `/healthz` |

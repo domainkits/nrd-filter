@@ -1,15 +1,15 @@
-# Pi-hole v6 + nrds-dns (Newly Registered Domain companion)
-# Pi-hole handles regular adlists & UI; nrds-dns runs as its custom upstream DNS
+# Pi-hole v6 + nrd-filter (Newly Registered Domain companion)
+# Pi-hole handles regular adlists & UI; nrd-filter runs as its custom upstream DNS
 # at static IP 172.30.0.2:5353 and blocks newly registered domains with RFC 8914 EDE 15.
 services:
-  nrds-dns:
+  nrd-filter:
     build: .
-    container_name: nrds-dns
+    container_name: nrd-filter
     restart: unless-stopped
     environment:
       NRDS_LISTEN: ":5353"
       NRDS_UPSTREAM: "1.1.1.1:53,9.9.9.9:53"
-      # Default: zero-config offline 30-day filter (https://domainkits.com/nrd-filter/NRDS-30d.json).
+      # Default: the 30-day filter (https://domainkits.com/nrd-filter/NRDS-30d.json), downloaded once a day.
       # Set NRDS_WINDOW_DAYS to 7, 30, or 60 to change the window:
       NRDS_WINDOW_DAYS: "30"
       NRDS_ALLOW: ""               # comma-separated allowlisted domains, e.g. "my-new-site.ai"
@@ -17,9 +17,9 @@ services:
       NRDS_MODE: "block"           # use "audit" first if you want log-only rollout
       NRDS_BLOCK_ACTION: "null"    # returns 0.0.0.0/:: + EDE 15 (native Pi-hole v6 blocked log)
     volumes:
-      - nrds-data:/data
+      - nrd-data:/data
     networks:
-      nrds-net:
+      nrd-net:
         ipv4_address: 172.30.0.2
 
   pihole:
@@ -27,14 +27,14 @@ services:
     container_name: pihole
     restart: unless-stopped
     depends_on:
-      - nrds-dns
+      - nrd-filter
     ports:
       - "53:53/tcp"
       - "53:53/udp"
       - "8081:80/tcp"
     environment:
       TZ: "UTC"
-      # nrds-dns MUST be the ONLY upstream configured in Pi-hole (configure backup DNS in NRDS_UPSTREAM).
+      # nrd-filter MUST be the ONLY upstream configured in Pi-hole (configure backup DNS in NRDS_UPSTREAM).
       FTLCONF_dns_upstreams: "172.30.0.2#5353"
       FTLCONF_dns_listeningMode: "ALL"
       # Show upstream EDE 15 block reasons in Pi-hole v6 Query Log:
@@ -44,11 +44,11 @@ services:
     volumes:
       - pihole-etc:/etc/pihole
     networks:
-      nrds-net:
+      nrd-net:
         ipv4_address: 172.30.0.3
 
 networks:
-  nrds-net:
+  nrd-net:
     driver: bridge
     ipam:
       config:
@@ -56,5 +56,5 @@ networks:
         - subnet: 172.30.0.0/24
 
 volumes:
-  nrds-data:
+  nrd-data:
   pihole-etc:

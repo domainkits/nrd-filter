@@ -4,7 +4,7 @@
 
 - **Small.** Runs in 128 MB of RAM on one CPU core.
 - **Fast.** A blocked lookup is answered in 0.08 ms, and one core handles more than 45,000 a second.
-- **Updated every day.** A new filter is published daily and swapped in while DNS keeps answering.
+- **Updated every day.** One download a day brings the new filter, swapped in while DNS keeps answering.
 - **17.5 million domains.** Every domain registered in the last 30 days, gTLDs and ccTLDs.
 - **Private.** Lookups are checked on your own machine.
 - **Free.** No account, no API key.
@@ -34,7 +34,7 @@ syncer: loaded filter (2026-12-29): window=30d count=17501205 size=21.4MB source
 A newly registered domain now resolves to `0.0.0.0` and shows as blocked in the Pi-hole query log. Everything else resolves as before. Ask the running filter what it holds:
 
 ```bash
-docker exec nrds-dns wget -qO- http://127.0.0.1:8080/healthz
+docker exec nrd-filter wget -qO- http://127.0.0.1:8080/healthz
 ```
 
 ```json
@@ -60,7 +60,25 @@ Test conditions and speed figures are in [`tests/`](tests/).
 
 ## Where the data comes from
 
-[DomainKits](https://domainkits.com) builds the filter from its newly registered domain data, covering gTLDs and ccTLDs. A new file is published every day, and the program checks for it every hour. The files are also on the [NRD Filter download page](https://domainkits.com/download/nrd-filter).
+[DomainKits](https://domainkits.com) builds the filter from its newly registered domain data, covering gTLDs and ccTLDs. A new filter is published every day. The files are also on the [NRD Filter download page](https://domainkits.com/download/nrd-filter).
+
+## Get the filter files
+
+NRD Filter downloads its filter by itself. To fetch a file yourself, use curl. Each `.bin` file holds two tables: one recognises every new domain in the window, the other clears older domains that match by chance.
+
+```bash
+curl -o NRDS-7d.bin https://domainkits.com/nrd-filter/NRDS-7d.bin
+curl -o NRDS-30d.bin https://domainkits.com/nrd-filter/NRDS-30d.bin
+curl -o NRDS-60d.bin https://domainkits.com/nrd-filter/NRDS-60d.bin
+```
+
+Each file has a matching `.json` with its date, size and sha256:
+
+```bash
+curl https://domainkits.com/nrd-filter/NRDS-30d.json
+```
+
+One download a day is enough: check the `.json` and fetch the `.bin` when its `sha256` changes. Each IP address can download `.bin` files up to 10 times a day.
 
 ## Platforms
 
