@@ -1,7 +1,8 @@
-# NRD Filter: block newly registered domains
+# NRD Filter: check newly registered domains
 
-**Block phishing and scam sites while their domains are still new.** Phishing, scam and malware campaigns live on freshly registered domains, and threat lists add them after someone reports them. NRD Filter is a small file that knows the newly registered domains, so you can block, flag or review a domain for being new, on your own machine, without waiting for a report.
+**Check whether a domain is newly registered, on your own machine.** Phishing, scam and malware campaigns live on freshly registered domains, and threat lists add them after someone reports them. NRD Filter is a small file that knows the newly registered domains. Check a domain against it to flag or review it, or put it in your DNS to block new domains.
 
+- **Check or block.** A script tells you which domains are new, and the DNS program blocks them.
 - **Small.** Runs in 128 MB of RAM on one CPU core.
 - **Fast.** A blocked lookup is answered in 0.08 ms, and one core handles more than 45,000 a second.
 - **Updated every day.** One download a day brings the new filter, swapped in while DNS keeps answering.
@@ -9,7 +10,7 @@
 - **Private.** Lookups are checked on your own machine.
 - **Free.** No account, no API key.
 
-## Test it
+## Check domains
 
 [`tests/nrd_check.py`](tests/nrd_check.py) checks domains against the filter. It needs Python 3 and nothing else, with no DNS setup:
 
@@ -31,9 +32,9 @@ A domain registered inside the window is printed with `NEW`. Give it a whole lis
 python3 nrd_check.py -f domains.txt
 ```
 
-## Use it in your DNS
+## Block them in your DNS
 
-NRD Filter runs as a DNS server that blocks new domains and passes everything else on:
+NRD Filter also runs as a DNS server that blocks new domains and passes everything else on:
 
 ```text
 Devices -> your DNS server or router -> NRD Filter (new domains) -> your resolver
