@@ -64,9 +64,9 @@ You can also set `NRDS_ALLOW=example.com,example.org`.
 
 To pause, set `NRDS_MODE` to `audit` in `docker-compose.yml` and run `docker compose up -d` again. Set it back to `block` to resume.
 
-## Daily download
+## Automatic updates
 
-NRD Filter downloads its filter once a day, verifies it and swaps it in while DNS keeps answering.
+The upstream filter is rebuilt roughly every 15–20 minutes. NRD Filter checks for updates every hour by default (`NRDS_REFRESH_INTERVAL`), verifies each new file, and swaps it in while DNS keeps answering.
 
 You can also bring your own copy from the [download page](https://domainkits.com/download/nrd-filter):
 
@@ -87,7 +87,7 @@ docker restart nrd-filter
 | `NRDS_LISTEN` | `:5353` | DNS listen address, UDP and TCP |
 | `NRDS_ALLOW` | | Allowed domains, comma separated |
 | `NRDS_ALLOWLIST_FILE` | `/data/allowlist.txt` | Allowlist file |
-| `NRDS_REFRESH_INTERVAL` | `1h` | How often to check for the day's filter |
+| `NRDS_REFRESH_INTERVAL` | `1h` | How often to check for an updated filter |
 | `NRDS_FILTER_FILE` | `/data/NRDS-30d.bin` | Filter file, named after the window (`NRDS-7d.bin`, `NRDS-60d.bin`) |
 | `NRDS_LOG_BLOCKED` | `false` (`true` in audit) | Log blocked lookups |
 | `NRDS_HEALTH_LISTEN` | `127.0.0.1:8080` | Health check at `/healthz` |

@@ -3,9 +3,9 @@
 # NRD Filter
 
 **Check whether any domain was newly registered — fast, offline, and free.**<br>
-17.5M newly registered domains across nearly 1,400 TLDs in a single **21 MB** daily filter file — no API key, zero telemetry.
+17.5M newly registered domains across nearly 1,400 TLDs in a single **21 MB** filter file, updated every **15–20 minutes** — no API key, zero telemetry.
 
-[![Updated Daily](https://img.shields.io/badge/updated-daily-2ea44f)](#direct-download--manifest)
+[![Updated Every 15–20 Min](https://img.shields.io/badge/updated-every%2015--20%20min-2ea44f)](#direct-download--manifest)
 [![TLD Coverage](https://img.shields.io/badge/TLDs-~1%2C400-0969da)](#data-source)
 [![30d Filter Size](https://img.shields.io/badge/30d%20filter-21%20MB-6f42c1)](#choose-a-window)
 [![Check Latency](https://img.shields.io/badge/check-0.08%20ms-0a7ea4)](#benchmarks--accuracy)
@@ -21,14 +21,14 @@
 
 Scam storefronts, phishing pages, and disposable malware infrastructure overwhelmingly rely on freshly registered domains. Checking domain age normally means hitting slow, rate-limited WHOIS/RDAP servers or loading hundreds of megabytes of plain-text NRD lists that eat gigabytes of RAM.
 
-**NRD Filter** distills daily global NRD data into a compact, read-only lookup filter that answers **"was this domain just registered?"** 100% locally — leaving you free to **warn, score, tag, audit, or block** based on the result:
+**NRD Filter** distills global NRD data into a compact, read-only lookup filter that answers **"was this domain just registered?"** 100% locally — leaving you free to **warn, score, tag, audit, or block** based on the result:
 
 - **21 MB for 30 days (17.5M domains)** — runs comfortably inside **128 MB RAM** on laptops, servers, containers, and Raspberry Pis.
 - **0.08 ms median check · about 49,000 checks/sec** on a single CPU core.
 - **Zero false positives on established domains** — tested against 954,155 established domains with **0** flagged.
-- **Nearly 1,400 TLDs covered** — broad daily gTLD and ccTLD coverage published by [DomainKits](https://domainkits.com).
+- **Nearly 1,400 TLDs covered** — broad gTLD and ccTLD coverage published by [DomainKits](https://domainkits.com).
 - **100% offline & private** — no account, no API key, no outbound queries, no WHOIS/RDAP rate limits, no telemetry.
-- **Updated every day** — automated daily snapshots with SHA-256 verification and zero-downtime hot-swap.
+- **Updated every 15–20 minutes** — continuous automated refreshes with SHA-256 verification and zero-downtime hot-swap.
 
 ---
 
@@ -80,7 +80,7 @@ Because NRD Filter is a pure, fast local check, you decide what action to take w
 - **SOC & SIEM enrichment** — tag newly registered domains across millions of DNS, proxy, or firewall log lines locally with zero query leakage.
 
 ### Network-Wide DNS Blocking & Auditing (Pi-hole v6)
-One ready-to-run application mode included in this repository is **[`pihole/`](pihole/README.md)** — a lightweight DNS companion for Pi-hole v6 that checks every DNS lookup against the same daily filter and lets you run in **block mode** (`NRDS_MODE=block`, reporting hits natively in the Pi-hole v6 query log via RFC 8914 `EDE 15`) or **audit-only mode** (`NRDS_MODE=audit`, log without blocking):
+One ready-to-run application mode included in this repository is **[`pihole/`](pihole/README.md)** — a lightweight DNS companion for Pi-hole v6 that checks every DNS lookup against the same filter and lets you run in **block mode** (`NRDS_MODE=block`, reporting hits natively in the Pi-hole v6 query log via RFC 8914 `EDE 15`) or **audit-only mode** (`NRDS_MODE=audit`, log without blocking):
 
 ```text
 Devices ──▶ Pi-hole v6 (adlists & dashboard) ──▶ NRD Filter (local NRD check) ──▶ 1.1.1.1 / Unbound
@@ -110,7 +110,7 @@ Select how far back to check (`--days` in the CLI, or `NRDS_WINDOW_DAYS` in the 
 
 ## Benchmarks & Accuracy
 
-All benchmarks below were measured on real published daily filters under a **1 CPU / 128 MB RAM** container limit. Full details and reproduction steps are in **[`tests/README.md`](tests/README.md)**.
+All benchmarks below were measured on real published filter files under a **1 CPU / 128 MB RAM** container limit. Full details and reproduction steps are in **[`tests/README.md`](tests/README.md)**.
 
 ### Accuracy (1,000,000 Real Domains · 30-Day Filter)
 
@@ -134,10 +134,10 @@ All benchmarks below were measured on real published daily filters under a **1 C
 
 ## Direct Download & Manifest
 
-Both the CLI script and the Pi-hole companion download and verify filters automatically. To fetch the daily files directly (or browse the [download page](https://domainkits.com/download/nrd-filter)):
+Both the CLI script and the Pi-hole companion download and verify filters automatically. Filter files are rebuilt roughly every **15–20 minutes**; to fetch the latest files directly (or browse the [download page](https://domainkits.com/download/nrd-filter)):
 
 ```bash
-# Daily filter binaries
+# Latest filter binaries
 curl -o NRDS-7d.bin  https://domainkits.com/nrd-filter/NRDS-7d.bin
 curl -o NRDS-30d.bin https://domainkits.com/nrd-filter/NRDS-30d.bin
 curl -o NRDS-60d.bin https://domainkits.com/nrd-filter/NRDS-60d.bin
@@ -146,15 +146,15 @@ curl -o NRDS-60d.bin https://domainkits.com/nrd-filter/NRDS-60d.bin
 curl https://domainkits.com/nrd-filter/NRDS-30d.json
 ```
 
-Each `.bin` file contains a compact, read-only two-table lookup structure (a fingerprint table recognizing every new domain in the window, paired with a correction table clearing established domains). When automating daily refreshes, check the `.json` manifest first and download the `.bin` only when `sha256` changes.
+Each `.bin` file contains a compact, read-only two-table lookup structure (a fingerprint table recognizing every new domain in the window, paired with a correction table clearing established domains). When automating refreshes, check the `.json` manifest first and download the `.bin` only when `sha256` changes.
 
-> **Fair use**: Each IP address can download `.bin` files up to **10 times per day**.
+> **Fair use**: Each IP address can download `.bin` files up to **30 times per day**.
 
 ---
 
 ## Data Source
 
-NRD Filter is built and published daily by **[DomainKits](https://domainkits.com)**, covering newly registered domains across nearly **1,400 gTLDs and ccTLDs**.
+NRD Filter is built and updated roughly every **15–20 minutes** by **[DomainKits](https://domainkits.com)**, covering newly registered domains across nearly **1,400 gTLDs and ccTLDs**.
 
 The `.bin` files answer membership checks (`yes` / `no`) locally without storing raw domain lists. If you need the plain-text daily newly registered domain lists themselves, see the **[DomainKits Daily NRD List](https://domainkits.com/download/nrds)**.
 
