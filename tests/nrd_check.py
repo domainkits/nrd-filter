@@ -16,7 +16,7 @@ import sys
 import time
 import urllib.request
 
-BASE = "https://domainkits.com/nrd-filter"
+BASE = "https://domainkits.com/nrd-lookup-table"
 PSL_URL = "https://publicsuffix.org/list/public_suffix_list.dat"
 LOCAL_SUFFIXES = (".local", ".lan", ".home", ".internal", ".localdomain", ".test", ".example",
                   ".invalid", ".localhost", ".corp", ".intranet", ".private", ".docker", ".arpa")

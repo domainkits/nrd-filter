@@ -134,16 +134,16 @@ All benchmarks below were measured on real published filter files under a **1 CP
 
 ## Direct Download & Manifest
 
-Both the CLI script and the Pi-hole companion download and verify filters automatically. Filter files are rebuilt every **60 minutes**; to fetch the latest files directly (or browse the [download page](https://domainkits.com/download/nrd-filter)):
+Both the CLI script and the Pi-hole companion download and verify filters automatically. Filter files are rebuilt every **60 minutes**; to fetch the latest files directly (or browse the [download page](https://domainkits.com/download/nrd-lookup-table)):
 
 ```bash
 # Latest filter binaries
-curl -o NRDS-7d.bin  https://domainkits.com/nrd-filter/NRDS-7d.bin
-curl -o NRDS-30d.bin https://domainkits.com/nrd-filter/NRDS-30d.bin
-curl -o NRDS-60d.bin https://domainkits.com/nrd-filter/NRDS-60d.bin
+curl -o NRDS-7d.bin  https://domainkits.com/nrd-lookup-table/NRDS-7d.bin
+curl -o NRDS-30d.bin https://domainkits.com/nrd-lookup-table/NRDS-30d.bin
+curl -o NRDS-60d.bin https://domainkits.com/nrd-lookup-table/NRDS-60d.bin
 
 # Matching manifests (version, date, window_days, bytes, sha256, url)
-curl https://domainkits.com/nrd-filter/NRDS-30d.json
+curl https://domainkits.com/nrd-lookup-table/NRDS-30d.json
 ```
 
 Each `.bin` file contains a compact, read-only two-table lookup structure (a fingerprint table recognizing every new domain in the window, paired with a correction table clearing established domains). When automating refreshes, check the `.json` manifest first and download the `.bin` only when `sha256` changes.

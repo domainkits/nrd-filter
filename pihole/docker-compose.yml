@@ -9,7 +9,7 @@ services:
     environment:
       NRDS_LISTEN: ":5353"
       NRDS_UPSTREAM: "1.1.1.1:53,9.9.9.9:53"
-      # Default: the 30-day filter (https://domainkits.com/nrd-filter/NRDS-30d.json), checked hourly for updates.
+      # Default: the 30-day filter (https://domainkits.com/nrd-lookup-table/NRDS-30d.json), checked hourly for updates.
       # Set NRDS_WINDOW_DAYS to 7, 30, or 60 to change the window:
       NRDS_WINDOW_DAYS: "30"
       NRDS_ALLOW: ""               # comma-separated allowlisted domains, e.g. "my-new-site.ai"

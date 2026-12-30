@@ -22,7 +22,7 @@ import (
 
 const (
 	defaultWindowDays      = 30
-	defaultManifestPattern = "https://domainkits.com/nrd-filter/NRDS-%dd.json"
+	defaultManifestPattern = "https://domainkits.com/nrd-lookup-table/NRDS-%dd.json"
 )
 
 func envOr(key, fallback string) string {
