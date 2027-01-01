@@ -15,6 +15,7 @@ import os
 import sys
 import time
 import urllib.request
+from http.client import HTTPException
 
 BASE = "https://domainkits.com/nrd-lookup-table"
 PSL_URL = "https://publicsuffix.org/list/public_suffix_list.dat"
@@ -36,23 +37,27 @@ def save(path, data):
 
 
 def filter_file(days):
-    """Return the path of the current filter, downloading it when a new one is out."""
+    """Return the path of the current filter, downloading it when a new one is out.
+
+    When a download fails, for example because the daily limit is reached, the local file is used.
+    """
     path = "NRDS-%dd.bin" % days
+    local = os.path.exists(path)
     try:
         info = json.loads(fetch("%s/NRDS-%dd.json" % (BASE, days)))
-    except OSError as e:
-        if os.path.exists(path):
-            print("using the local %s (%s)" % (path, e), file=sys.stderr)
-            return path
-        raise
-    if os.path.exists(path):
-        with open(path, "rb") as f:
-            if hashlib.sha256(f.read()).hexdigest() == info["sha256"]:
-                return path
-    print("downloading %s (%.0f MB)" % (path, info["bytes"] / 1048576), file=sys.stderr)
-    data = fetch("%s/%s" % (BASE, path))
-    if hashlib.sha256(data).hexdigest() != info["sha256"]:
-        sys.exit("checksum does not match, run again")
+        if local:
+            with open(path, "rb") as f:
+                if hashlib.sha256(f.read()).hexdigest() == info["sha256"]:
+                    return path
+        print("downloading %s (%.0f MB)" % (path, info["bytes"] / 1048576), file=sys.stderr)
+        data = fetch("%s/%s" % (BASE, path))
+        if hashlib.sha256(data).hexdigest() != info["sha256"]:
+            raise ValueError("checksum does not match")
+    except (OSError, HTTPException, ValueError) as e:
+        if not local:
+            sys.exit("could not download %s (%s), try again later" % (path, e))
+        print("using the local %s (%s)" % (path, e), file=sys.stderr)
+        return path
     save(path, data)
     return path
 
