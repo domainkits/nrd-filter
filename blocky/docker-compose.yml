@@ -1,0 +1,38 @@
+# blocky keeps your denylists, NRD Lookup Table runs as its upstream and blocks newly registered domains.
+services:
+  nrd-filter:
+    build: ../pihole
+    container_name: nrd-filter
+    restart: unless-stopped
+    environment:
+      NRDS_UPSTREAM: "1.1.1.1:53,9.9.9.9:53"
+      NRDS_WINDOW_DAYS: "30"       # 7, 30 or 60
+      NRDS_MODE: "block"           # "audit" logs new domains and lets them through
+    volumes:
+      - nrd-data:/data
+    networks:
+      nrd-net:
+        ipv4_address: 172.31.53.2
+
+  blocky:
+    image: ghcr.io/0xerr0r/blocky:latest
+    container_name: blocky
+    restart: unless-stopped
+    depends_on:
+      - nrd-filter
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+    volumes:
+      - ./config.yml:/app/config.yml:ro
+    networks:
+      - nrd-net
+
+networks:
+  nrd-net:
+    ipam:
+      config:
+        - subnet: 172.31.53.0/24
+
+volumes:
+  nrd-data:

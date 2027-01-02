@@ -99,6 +99,8 @@ docker compose up -d
 
 See **[`pihole/README.md`](pihole/README.md)** for full setup, standalone Docker usage, allowlisting, and audit mode.
 
+Running [blocky](https://github.com/0xERR0R/blocky)? See **[`blocky/README.md`](blocky/README.md)** for the same setup with blocky.
+
 ---
 
 ## Choose a Window

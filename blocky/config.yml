@@ -1,0 +1,16 @@
+# NRD Lookup Table is the only upstream: put your resolvers in NRDS_UPSTREAM (docker-compose.yml).
+upstreams:
+  groups:
+    default:
+      - 172.31.53.2:5353
+
+blocking:
+  denylists:
+    ads:
+      - https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
+  clientGroupsBlock:
+    default:
+      - ads
+
+ports:
+  dns: 53
