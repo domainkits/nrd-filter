@@ -66,6 +66,11 @@ NEW  olg•••••••••.com
 40 checked, 20 newly registered, 0.00 s
 ```
 
+<p align="center">
+<a href="https://www.youtube.com/watch?v=3SahMts6z24"><img src="https://img.youtube.com/vi/3SahMts6z24/maxresdefault.jpg" alt="Video: Check newly registered domains on your own computer with the NRD Lookup Table" width="640"></a><br>
+<a href="https://www.youtube.com/watch?v=3SahMts6z24">▶ Watch on YouTube: Check Newly Registered Domains on Your Own Computer</a> (1 min)
+</p>
+
 Want to embed NRD checks directly in your own tool or service? The filter reader is small, self-contained, and zero-dependency — see the reference readers in Python ([`tests/nrd_check.py`](tests/nrd_check.py)) and Go ([`pihole/internal/twolayer/twolayer.go`](pihole/internal/twolayer/twolayer.go)).
 
 ---
